@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rail Journey Hub - Train Tracking & Food Ordering</title>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/react.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/react-dom.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .root {
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+
+        .header p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .tab-button {
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #999;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            margin-bottom: -1px;
+        }
+
+        .tab-button.active {
+            color: #0066cc;
+            border-bottom-color: #0066cc;
+        }
+
+        .tab-button:hover {
+            color: #666;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Train Cards */
+        .train-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .train-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .train-card:hover {
+            border-color: #ccc;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .train-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .train-title {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+
+        .train-route {
+            margin: 0;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .badge-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-warning {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .progress-section {
+            margin-bottom: 12px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #efefef;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #0066cc;
+            transition: width 0.3s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-box {
+            padding: 12px;
+            border-radius: 6px;
+            background: #f0f4ff;
+        }
+
+        .stat-box.alt {
+            background: #f5f5f5;
+        }
+
+        .stat-label {
+            margin: 0 0 4px 0;
+            font-size: 11px;
+            color: #999;
+        }
+
+        .stat-value {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+
+        .stat-box .stat-value {
+            color: #0066cc;
+        }
+
+        .ai-insights {
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8faff 100%);
+            border: 1px solid #d0e0ff;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .ai-insights h4 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: #0066cc;
+        }
+
+        .ai-insights p {
+            margin: 0;
+            font-size: 13px;
+            color: #0066cc;
+            line-height: 1.5;
+        }
+
+        /* Food Ordering */
+        .food-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        .menu-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: #1a1a1a;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .food-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .food-card:hover {
+            border-color: #0066cc;
+            box-shadow: 0 2px 8px rgba(0,102,204,0.1);
+        }
+
+        .food-emoji {
+            font-size: 32px;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .food-name {
+            margin: 0 0 4px 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+
+        .food-category {
+            margin: 0 0 8px 0;
+            font-size: 11px;
+            color: #999;
+        }
+
+        .food-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .food-price {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+
+        .add-btn {
+            padding: 4px 12px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .add-btn:hover {
+            background: #0052a3;
+        }
+
+        .cart-sidebar {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 16px;
+            height: fit-content;
+            position: sticky;
+            top: 16px;
+        }
+
+        .cart-title {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+
+        .cart-empty {
+            margin: 0;
+            font-size: 13px;
+            color: #999;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .qty-controls {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .qty-btn {
+            width: 20px;
+            height: 20px;
+            border: 1px solid #ddd;
+            background: transparent;
+            cursor: pointer;
+            font-size: 12px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .qty-btn:hover {
+            border-color: #0066cc;
+            color: #0066cc;
+        }
+
+        .qty-display {
+            width: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .cart-item-price {
+            color: #999;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        .cart-footer {
+            border-top: 1px solid #e0e0e0;
+            padding-top: 12px;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .total-price {
+            color: #0066cc;
+        }
+
+        .order-btn {
+            width: 100%;
+            padding: 10px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .order-btn:hover {
+            background: #0052a3;
+        }
+
+        @media (max-width: 768px) {
+            .food-container {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-sidebar {
+                position: relative;
+                top: 0;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function TrainTrackingApp() {
+            const [activeTab, setActiveTab] = useState('trains');
+            const [trains, setTrains] = useState([
+                { id: 'TR001', name: 'Express 12:30', from: 'Visakhapatnam', to: 'Hyderabad', status: 'On Time', delay: 0, progress: 65, passengers: 485, aiPrediction: 'On time arrival' },
+                { id: 'TR002', name: 'Passenger 14:15', from: 'Vijayawada', to: 'Chennai', status: 'Delayed', delay: 12, progress: 45, passengers: 320, aiPrediction: '12 min delay expected' },
+                { id: 'TR003', name: 'Rapid 16:00', from: 'Visakhapatnam', to: 'Bangalore', status: 'On Time', delay: 0, progress: 80, passengers: 612, aiPrediction: 'On time arrival' },
+            ]);
+
+            const [foodCart, setFoodCart] = useState([]);
+
+            const foodMenu = [
+                { id: 'F001', name: 'Biryani', price: 250, category: 'Main Course', img: '🍚' },
+                { id: 'F002', name: 'Dosa', price: 80, category: 'Breakfast', img: '🥘' },
+                { id: 'F003', name: 'Samosa', price: 30, category: 'Snacks', img: '🥟' },
+                { id: 'F004', name: 'Paneer Tikka', price: 180, category: 'Appetizer', img: '🍖' },
+                { id: 'F005', name: 'Chai', price: 20, category: 'Beverages', img: '☕' },
+                { id: 'F006', name: 'Naan', price: 40, category: 'Bread', img: '🥖' },
+            ];
+
+            // Simulate real-time updates
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    setTrains(prev => prev.map(train => ({
+                        ...train,
+                        progress: Math.min(train.progress + Math.random() * 5, 100),
+                        delay: train.delay + (Math.random() > 0.8 ? 1 : 0)
+                    })));
+                }, 3000);
+                return () => clearInterval(interval);
+            }, []);
+
+            const addToCart = (item) => {
+                setFoodCart(prev => {
+                    const existing = prev.find(i => i.id === item.id);
+                    if (existing) {
+                        return prev.map(i => i.id === item.id ? { ...i, qty: i.qty + 1 } : i);
+                    }
+                    return [...prev, { ...item, qty: 1 }];
+                });
+            };
+
+            const removeFromCart = (id) => {
+                setFoodCart(prev => prev.filter(i => i.id !== id));
+            };
+
+            const updateQty = (id, qty) => {
+                if (qty <= 0) removeFromCart(id);
+                else setFoodCart(prev => prev.map(i => i.id === id ? { ...i, qty } : i));
+            };
+
+            const totalPrice = foodCart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            return (
+                <div className="root">
+                    <div className="container">
+                        {/* Header */}
+                        <div className="header">
+                            <h1>🚂 Rail Journey Hub</h1>
+                            <p>Real-time train tracking + Food ordering</p>
+                        </div>
+
+                        {/* Tabs */}
+                        <div className="tabs">
+                            <button
+                                className={`tab-button ${activeTab === 'trains' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('trains')}
+                            >
+                                🚆 Train Tracking
+                            </button>
+                            <button
+                                className={`tab-button ${activeTab === 'food' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('food')}
+                            >
+                                🍽️ Food Order
+                            </button>
+                        </div>
+
+                        {/* Train Tracking Tab */}
+                        {activeTab === 'trains' && (
+                            <div className="tab-content active">
+                                <div className="train-grid">
+                                    {trains.map(train => (
+                                        <div key={train.id} className="train-card">
+                                            <div className="train-header">
+                                                <div>
+                                                    <h3 className="train-title">{train.name}</h3>
+                                                    <p className="train-route">{train.from} → {train.to}</p>
+                                                </div>
+                                                <span className={`badge ${train.delay === 0 ? 'badge-success' : 'badge-warning'}`}>
+                                                    {train.status}
+                                                </span>
+                                            </div>
+
+                                            {/* Progress Bar */}
+                                            <div className="progress-section">
+                                                <div className="progress-label">
+                                                    <span>Journey Progress</span>
+                                                    <span style={{fontWeight: '500'}}>{Math.round(train.progress)}%</span>
+                                                </div>
+                                                <div className="progress-bar">
+                                                    <div className="progress-fill" style={{width: `${train.progress}%`}}></div>
+                                                </div>
+                                            </div>
+
+                                            {/* Stats */}
+                                            <div className="stats-grid">
+                                                <div className="stat-box">
+                                                    <p className="stat-label">AI Prediction</p>
+                                                    <p className="stat-value">{train.aiPrediction}</p>
+                                                </div>
+                                                <div className="stat-box alt">
+                                                    <p className="stat-label">Passengers</p>
+                                                    <p className="stat-value">{train.passengers} aboard</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* AI Insights */}
+                                <div className="ai-insights">
+                                    <h4>🤖 AI Insights</h4>
+                                    <p>Train TR002 experiencing minor delays due to track maintenance near Vijayawada. Estimated recovery time: 15 minutes. Alternative route available via TR003.</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Food Ordering Tab */}
+                        {activeTab === 'food' && (
+                            <div className="tab-content active">
+                                <div className="food-container">
+                                    {/* Menu */}
+                                    <div>
+                                        <h3 className="menu-title">Available Meals</h3>
+                                        <div className="menu-grid">
+                                            {foodMenu.map(item => (
+                                                <div key={item.id} className="food-card">
+                                                    <div className="food-emoji">{item.img}</div>
+                                                    <h4 className="food-name">{item.name}</h4>
+                                                    <p className="food-category">{item.category}</p>
+                                                    <div className="food-footer">
+                                                        <span className="food-price">₹{item.price}</span>
+                                                        <button className="add-btn" onClick={() => addToCart(item)}>
+                                                            + Add
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Cart */}
+                                    <div className="cart-sidebar">
+                                        <h3 className="cart-title">🛒 Your Order</h3>
+                                        
+                                        {foodCart.length === 0 ? (
+                                            <p className="cart-empty">Add items to your cart</p>
+                                        ) : (
+                                            <>
+                                                <div className="cart-items">
+                                                    {foodCart.map(item => (
+                                                        <div key={item.id} className="cart-item">
+                                                            <span>{item.name}</span>
+                                                            <div className="qty-controls">
+                                                                <button className="qty-btn" onClick={() => updateQty(item.id, item.qty - 1)}>−</button>
+                                                                <span className="qty-display">{item.qty}</span>
+                                                                <button className="qty-btn" onClick={() => updateQty(item.id, item.qty + 1)}>+</button>
+                                                            </div>
+                                                            <span className="cart-item-price">₹{item.price * item.qty}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+
+                                                <div className="cart-footer">
+                                                    <div className="cart-total">
+                                                        <span>Total</span>
+                                                        <span className="total-price">₹{totalPrice}</span>
+                                                    </div>
+                                                    <button className="order-btn">Order Now</button>
+                                                </div>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<TrainTrackingApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
